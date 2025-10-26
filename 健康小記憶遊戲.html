@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健康小記憶遊戲 🍎</title>
+<style>
+  body {
+    font-family: "Noto Sans TC", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(180deg, #dff9fb, #c7ecee);
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1 {
+    color: #2f3640;
+    margin-bottom: 10px;
+  }
+
+  .game-board {
+    display: grid;
+    grid-template-columns: repeat(4, 80px);
+    grid-gap: 10px;
+    justify-content: center;
+  }
+
+  .card {
+    width: 80px;
+    height: 80px;
+    background-color: #74b9ff;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 36px;
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+
+  .card.flipped {
+    background-color: #ffeaa7;
+    transform: rotateY(180deg);
+  }
+
+  .hidden {
+    visibility: hidden;
+  }
+
+  button {
+    margin-top: 15px;
+    padding: 8px 15px;
+    background-color: #55efc4;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background-color: #00b894;
+    color: white;
+  }
+</style>
+</head>
+<body>
+
+<h1>健康小記憶遊戲 🍀</h1>
+<p>點兩張相同的健康符號來配對！</p>
+<div class="game-board" id="board"></div>
+<button onclick="restartGame()">重新開始 🔄</button>
+
+<script>
+const icons = ["🍎", "🥦", "💧", "🧘‍♀️", "😴", "🏃‍♂️", "🦷", "💊"];
+let cards = [...icons.slice(0,4), ...icons.slice(0,4)]; // 初級：4 對卡
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function createBoard() {
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  shuffle(cards).forEach(icon => {
+    const card = document.createElement("div");
+    card.classList.add("card");
+    card.dataset.icon = icon;
+    card.addEventListener("click", flipCard);
+    board.appendChild(card);
+  });
+}
+
+function flipCard() {
+  if (lockBoard || this.classList.contains("flipped")) return;
+  this.classList.add("flipped");
+  this.textContent = this.dataset.icon;
+
+  if (!firstCard) {
+    firstCard = this;
+    return;
+  }
+
+  secondCard = this;
+  lockBoard = true;
+
+  if (firstCard.dataset.icon === secondCard.dataset.icon) {
+    firstCard.classList.add("hidden");
+    secondCard.classList.add("hidden");
+    resetTurn();
+    checkWin();
+  } else {
+    setTimeout(() => {
+      firstCard.classList.remove("flipped");
+      secondCard.classList.remove("flipped");
+      firstCard.textContent = "";
+      secondCard.textContent = "";
+      resetTurn();
+    }, 800);
+  }
+}
+
+function resetTurn() {
+  [firstCard, secondCard, lockBoard] = [null, null, false];
+}
+
+function checkWin() {
+  const remaining = document.querySelectorAll(".card:not(.hidden)").length;
+  if (remaining === 0) {
+    setTimeout(() => alert("🎉 恭喜你完成配對！保持健康喔 💚"), 300);
+  }
+}
+
+function restartGame() {
+  resetTurn();
+  cards = [...icons.slice(0,4), ...icons.slice(0,4)];
+  createBoard();
+}
+
+createBoard();
+</script>
+</body>
+</html>
